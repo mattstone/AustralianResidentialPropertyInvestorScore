@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MicroBurbs - Australian Property Investment Dashboard</title>
+    <link rel="stylesheet" href="/static/css/style.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <header class="header">
+            <h1>🏘️ MicroBurbs</h1>
+            <p class="tagline">Australian Residential Property Investment Dashboard</p>
+        </header>
+
+        <!-- Investor Profile Form -->
+        <section class="investor-profile">
+            <h2>Your Investment Profile</h2>
+            <form id="profileForm">
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label for="capital">Available Capital ($)</label>
+                        <input type="number" id="capital" name="capital" value="250000" min="50000" step="10000" required>
+                        <small>Deposit + stamp duty + fees</small>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="maxPrice">Max Property Price ($)</label>
+                        <input type="number" id="maxPrice" name="maxPrice" value="2000000" min="100000" step="50000" required>
+                        <small>Your borrowing capacity</small>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="minYield">Minimum Yield (%)</label>
+                        <input type="number" id="minYield" name="minYield" value="2.5" min="0" max="10" step="0.5" required>
+                        <small>Required rental return</small>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="horizon">Investment Horizon (years)</label>
+                        <input type="number" id="horizon" name="horizon" value="10" min="1" max="30" required>
+                        <small>How long will you hold?</small>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="riskTolerance">Risk Tolerance</label>
+                        <select id="riskTolerance" name="riskTolerance" required>
+                            <option value="conservative">Conservative (Safety first)</option>
+                            <option value="balanced" selected>Balanced (Growth + Safety)</option>
+                            <option value="aggressive">Aggressive (Max growth)</option>
+                        </select>
+                        <small>Your comfort with volatility</small>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="minArpis">Minimum ARPIS Score</label>
+                        <input type="number" id="minArpis" name="minArpis" value="30" min="0" max="100" step="5">
+                        <small>Quality threshold (60+ recommended)</small>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="state">State (Optional)</label>
+                        <select id="state" name="state">
+                            <option value="">All States</option>
+                            <option value="NSW">NSW</option>
+                            <option value="VIC">VIC</option>
+                            <option value="QLD">QLD</option>
+                            <option value="WA">WA</option>
+                            <option value="SA">SA</option>
+                            <option value="TAS">TAS</option>
+                            <option value="ACT">ACT</option>
+                        </select>
+                        <small>Filter by state</small>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="city">City (Optional)</label>
+                        <input type="text" id="city" name="city" placeholder="e.g. Sydney, Melbourne">
+                        <small>Filter by city/metro area</small>
+                    </div>
+                </div>
+
+                <button type="submit" class="btn btn-primary">Find Matching Suburbs</button>
+            </form>
+        </section>
+
+        <!-- Results Summary -->
+        <section class="results-summary" id="resultsSummary" style="display: none;">
+            <h2>Found <span id="matchCount">0</span> Matching Suburbs</h2>
+            <div class="summary-stats">
+                <div class="stat-card">
+                    <div class="stat-label">Avg ARPIS</div>
+                    <div class="stat-value" id="avgArpis">-</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">Avg Price</div>
+                    <div class="stat-value" id="avgPrice">-</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">Avg Yield</div>
+                    <div class="stat-value" id="avgYield">-</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">Avg Growth (3yr)</div>
+                    <div class="stat-value" id="avgGrowth">-</div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Suburbs Table -->
+        <section class="suburbs-table" id="suburbsTable" style="display: none;">
+            <h2>Ranked Suburbs</h2>
+            <div class="table-controls">
+                <button class="btn btn-secondary" id="showComparisonBtn">Show ARPIS vs Traditional Metrics</button>
+            </div>
+            <table id="suburbsTableElement">
+                <thead>
+                    <tr>
+                        <th>Rank</th>
+                        <th class="sortable" data-sort="name">Suburb</th>
+                        <th class="sortable" data-sort="arpis">ARPIS</th>
+                        <th class="sortable" data-sort="growth_momentum">Growth 🚀</th>
+                        <th class="sortable" data-sort="yield_quality">Yield 💰</th>
+                        <th class="sortable" data-sort="risk_buffer">Safety 🛡️</th>
+                        <th class="sortable" data-sort="median_price">Price</th>
+                        <th class="sortable" data-sort="gross_yield">Yield %</th>
+                        <th class="sortable" data-sort="price_growth_3yr">3yr Growth</th>
+                        <th>Details</th>
+                    </tr>
+                </thead>
+                <tbody id="suburbsTableBody">
+                    <!-- Populated by JavaScript -->
+                </tbody>
+            </table>
+        </section>
+
+        <!-- Suburb Detail Modal -->
+        <div id="suburbModal" class="modal">
+            <div class="modal-content">
+                <span class="close">&times;</span>
+                <div id="suburbDetail">
+                    <!-- Populated by JavaScript -->
+                </div>
+            </div>
+        </div>
+
+        <!-- Comparison Modal -->
+        <div id="comparisonModal" class="modal">
+            <div class="modal-content">
+                <span class="close">&times;</span>
+                <h2>Why ARPIS is Better Than Traditional Metrics</h2>
+                <div id="comparisonContent">
+                    <!-- Populated by JavaScript -->
+                </div>
+            </div>
+        </div>
+
+        <!-- Footer -->
+        <footer class="footer">
+            <p>⚠️ <strong>Disclaimer:</strong> This tool uses mock data for demonstration. ARPIS is a screening tool, not investment advice. Always conduct due diligence and consult professionals.</p>
+            <p>Built for Australian residential property investors | Data sources: CoreLogic, ABS, Domain (simulated)</p>
+        </footer>
+    </div>
+
+    <script src="/static/js/dashboard.js"></script>
+</body>
+</html>
