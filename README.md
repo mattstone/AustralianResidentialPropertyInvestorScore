@@ -1,4 +1,4 @@
-# MicroBurbs - Australian Residential Property Investment Dashboard
+# Australian Residential Property Investment Dashboard
 
 **A data-driven tool for Australian property investors to identify high-quality investment opportunities**
 
